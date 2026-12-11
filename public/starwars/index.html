@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Wars Timeline</title>
+<meta name="claude:search" content="A fan-made chronological Star Wars watch-order tracker covering every film and series in story order, with checkboxes to tick off what you have watched. It also has a searchable character roster with backgrounds and appearances, and curated comic reading paths. Cream neo-brutalist look with black outlines, hard drop shadows, lime and red accents and monospace text.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: punchy fan zine, neo-brutalist
+   IDEA: a printed checklist poster — boxed entries stamped with era colours
+   PICTURE: big two-tone title over an outlined watermark, then the numbered cards themselves
+   COLOUR and TYPE: cream paper, ink outlines with hard shadows, lime / blue / yellow / red stamps; Space Grotesk + JetBrains Mono
+   LAYOUT: ticker, sticky header, hero + stat blocks, card list with tick boxes on a rail, side character rail */
+:root{color-scheme:light;--bg:#fffdf5;--ink:#1a1a1a;--mut:#5a5a5a;--mut2:#8a8a8a;--lime:#c8ff00;--blue:#2b6cff;--teal:#00c2a8;--yel:#ffd400;--red:#e11d2e;--b:1.5px solid var(--ink);--sh:4px 4px 0 var(--ink)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;overflow-x:clip}
+h1,h2,h3,.gro{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;margin:0;line-height:1.05;letter-spacing:-.025em}
+a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.bx{border:var(--b);box-shadow:var(--sh)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:var(--b);background:#fff;font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.lime{background:var(--lime)}.blk{background:var(--ink);color:#fff}.blu{background:var(--blue);color:#fff}.yl{background:var(--yel)}
+.tg{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--ink);background:var(--bg);white-space:nowrap}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.face{width:36px;height:36px;display:grid;place-items:center;border:1.5px solid var(--ink);background:var(--c,#888);color:var(--t,#fff);font:700 12px "Space Grotesk",sans-serif;text-decoration:none;flex:none}
+.face,.portrait,.rc .pt,.ap .pp{position:relative;overflow:hidden}
+img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;z-index:1}
+.poster:has(img.ph)::before{display:none}
+.poster .no,.portrait .s,.ap .pp .tg{z-index:2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.tick-bar{background:var(--lime);border-bottom:var(--b);overflow:hidden;white-space:nowrap;font-size:12px;font-weight:700;padding:5px 0}
+.tick-bar div{display:inline-block;animation:mq 40s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+header{position:sticky;top:0;z-index:30;background:#fffdf5f2;border-bottom:var(--b)}
+header .wrap{display:flex;align-items:center;gap:10px;min-height:62px;flex-wrap:wrap;padding-block:8px}
+.logo{font:700 18px "Space Grotesk",sans-serif;letter-spacing:-.03em;text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo span{color:var(--red)}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a[aria-current=page]{background:var(--ink);color:#fff;border-bottom:3px solid var(--lime)}
+@media(max-width:640px){.logo{width:100%;margin:0}.nav .btn{padding:0 10px}}
+</style>
+<div class="tick-bar" aria-hidden="true"><div id="ticker"></div></div>
+<header><div class="wrap">
+  <a class="logo" href="#timeline">STAR WARS <span>TIMELINE</span></a>
+  <nav class="nav">
+    <a class="btn" href="/">← Home</a>
+    <a class="btn" href="#timeline" data-v="timeline">Timeline</a>
+    <a class="btn" href="#characters" data-v="characters">Characters</a>
+    <a class="btn" href="#comics" data-v="comics">Comics</a>
+    <button class="btn blu" id="share">↗ Share</button>
+    <a class="btn yl sup" target="_blank" rel="noopener" hidden>☕ Support</a>
+  </nav>
+</div></header>
+
+<main id="view-timeline" class="view">
+<style>
+.hero{position:relative;padding:clamp(28px,5vw,56px) 0 20px;overflow:hidden}
+.wm{position:absolute;right:-2vw;top:10px;font:700 clamp(120px,20vw,260px)/.85 "Space Grotesk",sans-serif;color:transparent;-webkit-text-stroke:1.5px #1a1a1a14;letter-spacing:-.05em;pointer-events:none;white-space:nowrap}
+.hero h1{position:relative;font-size:clamp(46px,8.4vw,92px);letter-spacing:-.04em}
+.hero h1 span{color:var(--red)}
+.sub{position:relative;color:var(--mut);max-width:58ch;margin:18px 0 22px}
+.acts{position:relative;display:flex;gap:10px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:28px 0 8px}
+.st{background:var(--ink);color:#fff;border:var(--b);box-shadow:var(--sh);padding:14px 14px 12px}
+.st b{display:block;font:700 30px/1 "Space Grotesk",sans-serif;margin-bottom:8px}
+.st span{font-size:9px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#ffffffb3}
+.st:nth-child(1) b{color:var(--lime)}.st:nth-child(2) b{color:#6a98ff}.st:nth-child(3) b{color:var(--yel)}.st:nth-child(4) b{color:#ff5a66}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="hero"><div class="wrap">
+  <div class="wm" aria-hidden="true">STAR WARS</div>
+  <h1>STAR WARS <span>TIMELINE</span></h1>
+  <p class="sub">Chronological Star Wars watch order: <span class="nT">28</span> films, series and anthologies. Tick what you've seen; progress stays on this device.</p>
+  <div class="acts"><a class="btn lime" href="#" id="start">Start watching →</a><span class="btn" style="cursor:default"><span class="nT">28</span>&nbsp;titles</span><button class="btn" id="reset">Reset</button></div>
+  <div class="stats" id="stats"></div>
+</div></section>
+
+<style>
+.list{position:relative;padding-bottom:40px}
+.list::before{content:"";position:absolute;left:calc(max(4vw,16px) + 15px);top:0;bottom:0;width:1.5px;background:#1a1a1a30}
+.era{display:flex;align-items:center;gap:10px;margin:30px 0 14px 50px;flex-wrap:wrap}
+.era i{width:14px;height:14px;border:var(--b);background:var(--ec);flex:none}
+.era h2{font-size:22px}
+.era span{color:var(--mut2);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.item{display:grid;grid-template-columns:32px minmax(0,1fr);gap:18px;margin-bottom:22px;align-items:start}
+.cb{position:relative;z-index:1;width:32px;height:32px;margin-top:28px;background:#fff;border:var(--b);box-shadow:2px 2px 0 var(--ink);font-size:16px;font-weight:700;color:transparent}
+.cb[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+.card{display:grid;grid-template-columns:160px minmax(0,1fr);background:#fff;border:var(--b);box-shadow:var(--sh)}
+.item.done .card{background:#f7ffe0}
+.poster{position:relative;border-right:var(--b);background:linear-gradient(165deg,var(--ec) 0 18%,#14161d 62%);display:flex;flex-direction:column;justify-content:flex-end;padding:14px 12px;min-height:220px;overflow:hidden;color:#fff}
+.poster::before{content:"";position:absolute;left:0;right:0;top:56%;height:2px;background:var(--ec);box-shadow:0 0 14px 2px var(--ec)}
+.poster .no{position:absolute;top:0;left:0;background:var(--ec);color:var(--et);font-size:10px;font-weight:700;padding:3px 7px;border-right:var(--b);border-bottom:var(--b)}
+.poster b{position:relative;font:700 30px/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+.poster small{position:relative;font-size:11px;color:#ffffffb0;margin-top:6px}
+.body{padding:18px 20px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.tags .et{background:var(--ec);color:var(--et);border-color:var(--ec)}
+.tags .pos{margin-left:auto;font-size:11px;color:var(--mut)}
+.card h2{font-size:24px;letter-spacing:-.025em}
+.card p{color:var(--mut);font-size:13px;margin:10px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;font-weight:700;margin-bottom:12px;align-items:center}
+.meta .rt{color:var(--ec2)}
+.meta .sg{color:var(--mut2);font-weight:400;letter-spacing:.05em;text-transform:uppercase}
+.faces{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.more{font-size:11px;color:var(--mut);font-weight:700;margin-left:4px}
+.end{text-align:center;padding:40px 16px;margin:30px 0 0 50px;background:#fff}
+.end h2{font-size:clamp(26px,4vw,38px)}
+.end p{color:var(--mut)}
+@media(max-width:640px){
+ .list::before{left:calc(max(4vw,16px) + 13px)}
+ .item{grid-template-columns:28px minmax(0,1fr);gap:10px}.cb{width:28px;height:28px}
+ .era,.end{margin-left:38px}
+ .card{grid-template-columns:96px minmax(0,1fr)}.poster{min-height:150px;padding:10px 8px}.poster b{font-size:20px}
+ .body{padding:14px}.card h2{font-size:20px}.tags .pos{display:none}
+}
+</style>
+<section class="wrap list" id="list"></section>
+
+<style>
+.rail{position:fixed;right:18px;top:120px;bottom:90px;width:150px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:5;pointer-events:none}
+.rail::before{content:"";position:absolute;right:17px;top:0;bottom:0;width:1.5px;background:#1a1a1a20}
+.rail a{pointer-events:auto;display:flex;align-items:center;gap:8px;text-decoration:none;position:relative}
+.rail a .face{width:36px;height:36px;opacity:.45}
+.rail a:first-child .face{width:46px;height:46px;opacity:1;box-shadow:3px 3px 0 var(--red)}
+.rail a span{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:#fff;padding:3px 7px;opacity:0}
+.rail a:first-child span,.rail a:hover span{opacity:1}
+.hud{position:fixed;left:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:0}
+.hud .btn{cursor:default;box-shadow:3px 3px 0 var(--ink)}
+.hud .ln{width:100px;height:6px;border:1px solid var(--ink);border-left:0;border-right:0;background:#fff}
+.hud .ln i{display:block;height:100%;width:0;background:var(--red)}
+@media(max-width:1239px){.rail{display:none}}
+@media(max-width:640px){.hud .ln{width:40px}}
+</style>
+<aside class="rail" id="rail" aria-label="Characters in the title you're viewing"></aside>
+<div class="hud" id="hud"><span class="btn" id="hudPos">01 / 28</span><span class="ln"><i id="hudLn"></i></span><span class="btn lime" id="hudW">✓ 0/28</span></div>
+</main>
+
+<main id="view-characters" class="view" hidden>
+<style>
+.phero{padding:clamp(28px,5vw,48px) 0 10px}
+.phero h1{font-size:clamp(46px,7.5vw,80px);letter-spacing:-.045em;display:inline-block;position:relative;margin-top:10px}
+.phero h1::after{content:"";position:absolute;right:-16px;top:0;width:12px;height:12px;background:var(--sq);transform:rotate(-12deg)}
+.phero p{color:var(--mut);max-width:58ch;margin:14px 0 0}
+.search{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
+.search input{width:min(420px,100%);min-height:44px;padding:0 14px;border:var(--b);box-shadow:var(--sh);background:#fff;font-size:16px}
+.fx{display:grid;grid-template-columns:minmax(0,265px) minmax(0,1fr);gap:18px;margin-bottom:34px}
+.portrait{position:relative;aspect-ratio:265/360;border:var(--b);box-shadow:var(--sh);background:radial-gradient(circle at 50% 38%,#ffffff40,transparent 60%),var(--c);display:grid;place-items:center;font:700 clamp(64px,9vw,104px) "Space Grotesk",sans-serif;color:#fff;letter-spacing:-.04em;text-shadow:3px 3px 0 var(--ink)}
+.portrait .s{position:absolute;left:0;bottom:0;font:700 10px "JetBrains Mono",monospace;letter-spacing:.06em;padding:4px 9px;text-shadow:none;color:#fff;background:var(--red);border-top:var(--b);border-right:var(--b)}
+.portrait .s.Alive{background:var(--teal)}.portrait .s.Unknown{background:var(--mut)}
+.info{background:#fff;border:var(--b);box-shadow:var(--sh);padding:22px}
+.info h2{font-size:clamp(34px,4.6vw,48px);letter-spacing:-.04em;margin-top:8px}
+.info .al{color:var(--red);font-weight:700;font-size:15px;margin:6px 0 14px}
+.info hr{border:0;border-top:var(--b);margin:16px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--lime);border:var(--b);box-shadow:2px 2px 0 var(--ink);padding:3px 9px;font-size:12px;font-weight:600}
+.info p{color:var(--mut);margin:10px 0 0;max-width:66ch}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sh h2{font-size:26px}.sh small{color:var(--mut2);font-size:11px}
+.sh a{font-size:11px;font-weight:700;color:var(--red);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:40px}
+.ap{background:#fff;border:var(--b);box-shadow:var(--sh);display:flex;flex-direction:column}
+.ap .pp{position:relative;aspect-ratio:2/2.4;border-bottom:var(--b);background:linear-gradient(165deg,var(--ec) 0 18%,#14161d 62%);color:#fff;display:flex;align-items:flex-end;padding:10px;font:700 24px "Space Grotesk",sans-serif;text-decoration:none}
+.ap .pp .tg{position:absolute;top:8px;left:8px;background:var(--lime);color:var(--ink)}
+.ap div{padding:10px;flex:1;display:flex;flex-direction:column}
+.ap b{font:700 14px/1.25 "Space Grotesk",sans-serif}
+.ap small{color:var(--mut2);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin:4px 0 10px;flex:1}
+.ap .btn{width:100%}
+.ros{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;padding-top:14px;border-top:var(--b);margin-bottom:50px}
+.rc{background:#fff;border:var(--b);box-shadow:var(--sh);padding:0;text-align:left;display:flex;flex-direction:column}
+.rc .pt{aspect-ratio:120/150;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#ffffff40,transparent 60%),var(--c);font:700 34px "Space Grotesk",sans-serif;color:#fff;text-shadow:2px 2px 0 var(--ink);border-bottom:var(--b)}
+.rc.Fallen .pt{filter:grayscale(.55)}
+.rc b{font:700 13px/1.25 "Space Grotesk",sans-serif;padding:8px}
+.rc[aria-pressed=true] b{background:var(--lime)}
+.empty{grid-column:1/-1;color:var(--mut);padding:20px 0}
+@media(max-width:700px){.phero h1::after{display:none}.fx{grid-template-columns:1fr}.portrait{max-width:220px}}
+</style>
+<div class="wrap">
+  <section class="phero" style="--sq:var(--lime)">
+    <div class="lbl">Full galaxy roster · <span id="cN"></span> characters</div>
+    <h1>GALAXY ROSTER</h1>
+    <p>Tap a character for a simple background story, their powers, and every film or series they appear in.</p>
+    <div class="stats" id="cstats"></div>
+  </section>
+  <div class="search"><input id="cq" type="search" placeholder="Search characters..." aria-label="Search characters"></div>
+  <section class="fx" id="feat" aria-live="polite"></section>
+  <div class="sh"><div><h2>Appeared in</h2><small>Jump to the timeline or open a watch link</small></div><a href="#timeline">Full timeline →</a></div>
+  <section class="apps" id="apps"></section>
+  <div class="sh"><h2>Full roster</h2><small id="shown"></small></div>
+  <section class="ros" id="roster"></section>
+</div>
+</main>
+
+<main id="view-comics" class="view" hidden>
+<style>
+.disc{background:#efffc2;border:var(--b);box-shadow:var(--sh);padding:12px 14px;font-size:12px;margin-bottom:26px}
+.pn{background:#fff;border:var(--b);box-shadow:var(--sh);margin-bottom:20px}
+.pn>button{width:100%;display:flex;align-items:flex-start;gap:14px;padding:18px 20px;border:0;background:none;text-align:left}
+.pn>button i{width:12px;height:12px;border:var(--b);background:var(--lime);margin-top:8px;flex:none}
+.pn>button div{flex:1}
+.pn h2{font-size:22px;display:inline}
+.pn h2+.tg{margin-left:8px;vertical-align:4px;box-shadow:2px 2px 0 var(--ink)}
+.pn>button p{margin:6px 0 0;color:var(--mut);font-size:12px}
+.tog{width:36px;height:36px;border:var(--b);display:grid;place-items:center;flex:none;box-shadow:2px 2px 0 var(--ink)}
+.pn[data-open=false] .ins{display:none}
+.ins{border-top:var(--b);padding:0 20px}
+.cm{padding:18px 0;border-bottom:1px solid #1a1a1a22}
+.cm:last-child{border-bottom:0}
+.cm h3{font-size:18px;margin:10px 0 6px}
+.cm p{color:var(--mut);font-size:12px;margin:0 0 8px}
+.cm .rel{display:inline-block;font-size:11px;font-weight:700;color:var(--red);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;margin-bottom:12px}
+.cm .row{display:flex;gap:8px;flex-wrap:wrap}
+.cm .row .btn{min-height:36px;font-size:10px}
+</style>
+<div class="wrap">
+  <section class="phero" style="--sq:var(--blue)">
+    <div class="lbl">Reading paths · Marvel's Star Wars line</div>
+    <h1>STAR WARS COMICS</h1>
+    <p>Curated reading orders that pair with our timeline. We don't host comics — every link opens official Marvel pages (with Unlimited) or Amazon for print.</p>
+    <div class="stats" id="mstats"></div>
+  </section>
+  <div class="search"><input id="mq" type="search" placeholder="Search comics or orders..." aria-label="Search comics"><a class="btn lime" href="https://www.marvel.com/unlimited" target="_blank" rel="noopener" style="min-height:44px">Open Marvel Unlimited ↗</a></div>
+  <div class="disc"><b>DISCLAIMER:</b> Star Wars Timeline is a fan showcase. Star Wars comics are published by Marvel and owned by Lucasfilm. Subscribe to Marvel Unlimited or buy from official retailers — we only link you there.</div>
+  <section id="panels"></section>
+  <div style="text-align:center;padding:24px 0 56px"><h2 style="font-size:30px">Back to the watch list?</h2><p style="color:var(--mut)">Pick up where you left off.</p><a class="btn lime" href="#timeline">Back to timeline →</a></div>
+</div>
+</main>
+
+<style>
+footer{border-top:var(--b);background:var(--ink);color:#fff;padding:36px 0 80px}
+.fg{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:24px}
+footer .logo{color:#fff}
+footer p,footer li{color:#ffffffa8;font-size:12px}
+footer h4{margin:0 0 8px;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--lime)}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+footer a{text-decoration:none}
+.lg{border-top:1px solid #ffffff30;margin-top:22px;padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#ffffff90;font-size:11px}
+.toast{position:fixed;left:50%;top:80px;transform:translate(-50%,-10px);opacity:0;background:var(--lime);border:var(--b);box-shadow:var(--sh);font-weight:700;padding:10px 16px;transition:.2s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.supf{position:fixed;right:16px;bottom:16px;z-index:20}
+@media(max-width:600px){.fg{grid-template-columns:1fr 1fr}.fg>div:first-child{grid-column:1/-1}.supf{display:none}}
+</style>
+<a class="btn yl sup supf" target="_blank" rel="noopener" hidden>☕ Support this site</a>
+<footer><div class="wrap">
+  <div class="fg">
+    <div><a class="logo" href="#timeline">STAR WARS <span>TIMELINE</span></a><p>Fan-made Star Wars watch order, character stories and comics paths. Not affiliated with Lucasfilm or Disney. Ratings are approximate IMDb user scores and change over time.</p></div>
+    <div><h4>Explore</h4><ul><li><a href="#timeline">Timeline</a></li><li><a href="#characters">Characters</a></li><li><a href="#comics">Comics</a></li></ul></div>
+    <div><h4>Coming next</h4><ul><li>Ahsoka · Season 2 (2027)</li><li>Maul – Shadow Lord · Season 2 (2027)</li><li>Star Wars: Starfighter (2027)</li></ul></div>
+  </div>
+  <div class="lg"><span>© 2026 Star Wars Timeline</span><span>Made for fans · may the Force be with you</span></div>
+</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* Put your tip or donation link here to show the Support buttons */
+const SUPPORT_URL="";
+const ERA={HR:["The High Republic","#ffd400","#1a1a1a","#a88a00"],FJ:["Fall of the Jedi","#2b6cff","#fff","#2b6cff"],RE:["Reign of the Empire","#e11d2e","#fff","#e11d2e"],AR:["Age of Rebellion","#ff7a00","#1a1a1a","#d46300"],NR:["The New Republic","#00c2a8","#1a1a1a","#00927e"],FO:["Rise of the First Order","#1a1a1a","#fff","#1a1a1a"]};
+const T=[
+["acolyte","Series","The Acolyte","132 BBY","HR","Live action","","8 eps",4.1,2024,"A Jedi investigation into a string of murders uncovers a dark secret at the height of the Republic.",["osha","mae","sol","qimir","yoda"]],
+["tpm","Film","The Phantom Menace","32 BBY","FJ","Skywalker Saga","I","136 min",6.5,1999,"Two Jedi find a gifted slave boy on Tatooine while a hidden Sith plots the Republic's fall.",["quigon","obiwan","anakin","padme","palpatine","maul","yoda","mace","r2","c3po"]],
+["aotc","Film","Attack of the Clones","22 BBY","FJ","Skywalker Saga","II","142 min",6.6,2002,"A secret clone army, a forbidden romance and the first battle of the Clone Wars.",["anakin","obiwan","padme","yoda","dooku","jango","bobafett","mace","palpatine","r2","c3po"]],
+["cwfilm","Film","The Clone Wars (film)","22 BBY","FJ","Animated","","98 min",5.9,2008,"Anakin gets an unexpected Padawan and a mission to rescue a Hutt's kidnapped son.",["anakin","ahsoka","obiwan","rex","yoda","dooku","ventress","r2"]],
+["cw","Series","The Clone Wars","22–19 BBY","FJ","Animated","","7 seasons · 133 eps",8.4,2008,"The war across the galaxy through the eyes of Jedi, clones, bounty hunters and Sith.",["anakin","ahsoka","obiwan","rex","yoda","maul","dooku","grievous","ventress","cadbane","padme","palpatine","barriss","bokatan","mace","hunter","r2"]],
+["toj","Anthology","Tales of the Jedi","68–19 BBY","FJ","Animated","","6 eps",7.9,2022,"Short stories from the lives of Ahsoka Tano and Count Dooku before and during the war.",["ahsoka","dooku","quigon","yoda","anakin","padme","mace"]],
+["rots","Film","Revenge of the Sith","19 BBY","FJ","Skywalker Saga","III","140 min",7.6,2005,"The Clone Wars end, Order 66 is given and Anakin becomes Darth Vader.",["anakin","obiwan","padme","palpatine","yoda","mace","grievous","dooku","chewie","r2","c3po"]],
+["toe","Anthology","Tales of the Empire","19 BBY–9 ABY","RE","Animated","","6 eps",7.0,2024,"Two women walk very different paths through the rise of the Empire.",["morgan","barriss"]],
+["tou","Anthology","Tales of the Underworld","19 BBY–","RE","Animated","","6 eps",7.0,2025,"Stories of an assassin and a gunslinger surviving in the galaxy's criminal shadows.",["ventress","cadbane"]],
+["bb","Series","The Bad Batch","19–18 BBY","RE","Animated","","3 seasons · 47 eps",7.8,2021,"An elite squad of defective clones goes on the run as the Republic becomes the Empire.",["hunter","omega","rex","cadbane","palpatine"]],
+["maulsl","Series","Maul – Shadow Lord","18 BBY","RE","Animated","","10 eps",8.6,2026,"After the Clone Wars, Maul rebuilds his criminal power and takes on an apprentice of his own.",["maul","anakin"]],
+["solo","Film","Solo: A Star Wars Story","13–10 BBY","RE","Live action","","135 min",6.9,2018,"A young Han Solo meets Chewbacca and Lando on a dangerous job in the underworld.",["han","chewie","lando","maul"]],
+["obiwan","Series","Obi-Wan Kenobi","9 BBY","RE","Live action","","6 eps",7.0,2022,"A hiding Obi-Wan leaves Tatooine to rescue a kidnapped young Leia Organa.",["obiwan","anakin","leia","luke"]],
+["andor","Series","Andor","5–0 BBY","RE","Live action","","2 seasons · 24 eps",8.6,2022,"A thief's slow radicalisation mirrors the birth of the Rebel Alliance.",["cassian","luthen","monmothma","k2so"]],
+["rebels","Series","Star Wars Rebels","5–0 BBY","RE","Animated","","4 seasons · 75 eps",8.0,2014,"The crew of the Ghost joins a growing rebellion against the Empire.",["ezra","kanan","hera","sabine","ahsoka","rex","thrawn","maul","anakin","obiwan"]],
+["r1","Film","Rogue One","0 BBY","AR","Live action","","133 min",7.8,2016,"A band of rebels sets out to steal the plans to the Death Star.",["jyn","cassian","k2so","anakin","monmothma","leia","r2","c3po"]],
+["anh","Film","A New Hope","0 BBY","AR","Skywalker Saga","IV","121 min",8.6,1977,"A farm boy joins a Jedi, a smuggler and a princess to destroy the Death Star.",["luke","leia","han","chewie","obiwan","anakin","r2","c3po"]],
+["esb","Film","The Empire Strikes Back","3 ABY","AR","Skywalker Saga","V","124 min",8.7,1980,"The Empire strikes back, Luke trains with Yoda and learns the truth about his father.",["luke","leia","han","chewie","yoda","anakin","lando","bobafett","palpatine","r2","c3po"]],
+["rotj","Film","Return of the Jedi","4 ABY","AR","Skywalker Saga","VI","131 min",8.3,1983,"Han is rescued, a second Death Star rises, and Luke faces the Emperor.",["luke","leia","han","chewie","anakin","palpatine","lando","yoda","obiwan","bobafett","r2","c3po"]],
+["mando","Series","The Mandalorian","9 ABY","NR","Live action","","3 seasons · 24 eps",8.6,2019,"A lone bounty hunter takes in a mysterious child strong in the Force.",["din","grogu","bokatan","ahsoka","luke","bobafett","morgan"]],
+["bobf","Series","The Book of Boba Fett","9 ABY","NR","Live action","","7 eps",7.2,2021,"Boba Fett tries to rule Tatooine's underworld from Jabba's old throne.",["bobafett","din","grogu","luke","ahsoka","cadbane"]],
+["ahsoka","Series","Ahsoka","11 ABY","NR","Live action","","8 eps",7.6,2023,"Ahsoka races to stop the return of Grand Admiral Thrawn and find Ezra Bridger.",["ahsoka","sabine","ezra","hera","thrawn","anakin","morgan"]],
+["sc","Series","Skeleton Crew","9 ABY","NR","Live action","","8 eps",7.6,2024,"Four kids from a sheltered planet get lost in a galaxy full of pirates.",["wim","jod"]],
+["mg","Film","The Mandalorian and Grogu","9 ABY","NR","Live action","","132 min",7.0,2026,"Din Djarin and Grogu bring their adventures to the big screen.",["din","grogu"]],
+["resist","Series","Star Wars Resistance","34 ABY","FO","Animated","","2 seasons · 40 eps",5.6,2018,"A young pilot spies on the First Order from a refuelling station on an alien ocean.",["kaz","poe"]],
+["tfa","Film","The Force Awakens","34 ABY","FO","Skywalker Saga","VII","138 min",7.8,2015,"A scavenger, a stormtrooper and a pilot join the hunt for the missing Luke Skywalker.",["rey","finn","poe","kylo","han","leia","chewie","luke","r2","c3po"]],
+["tlj","Film","The Last Jedi","34 ABY","FO","Skywalker Saga","VIII","152 min",6.9,2017,"Rey seeks training from Luke as the Resistance fights for survival.",["rey","finn","poe","kylo","luke","leia","chewie","yoda","r2","c3po"]],
+["tros","Film","The Rise of Skywalker","35 ABY","FO","Skywalker Saga","IX","142 min",6.4,2019,"A last stand against the First Order and the return of an ancient enemy.",["rey","finn","poe","kylo","leia","palpatine","lando","chewie","luke","han","r2","c3po"]]
+].map((a,i)=>({id:a[0],ty:a[1],title:a[2],yr:a[3],era:a[4],saga:a[5],ep:a[6],run:a[7],r:a[8],rel:a[9],log:a[10],ch:a[11],n:i+1}));
+const B="#4aa3ff",G="#3ddc84",R="#ff4d4d",P="#b36bff",W="#f2f2f2",Y="#ffc23a",O="#ff9f1c",S="#9aa6bd";
+const C=[
+["quigon","Qui-Gon Jinn","Jedi Master","Jedi Order","Fallen",G,["Lightsaber combat","Living Force","Diplomacy"],"A Jedi who trusted the Force over the Council. He found Anakin Skywalker and believed he was the Chosen One."],
+["obiwan","Obi-Wan Kenobi","General Kenobi","Jedi Order","Fallen",B,["Soresu defence","Negotiation","Force spirit"],"Anakin's teacher and friend. After the Order fell he watched over Luke on Tatooine for nearly twenty years."],
+["anakin","Anakin Skywalker","Darth Vader","Jedi Order / Sith","Fallen",R,["Raw Force power","Piloting","Lightsaber combat"],"A slave boy who became a hero of the Clone Wars, then the Emperor's enforcer. His son brought him back to the light."],
+["padme","Padmé Amidala","Queen and Senator of Naboo","Galactic Senate","Fallen",S,["Diplomacy","Marksmanship","Leadership"],"Elected queen as a teenager, later a senator. She secretly married Anakin and is the mother of Luke and Leia."],
+["palpatine","Sheev Palpatine","Darth Sidious","Sith / Empire","Fallen",R,["Force lightning","Manipulation","Dark side mastery"],"A senator who became Chancellor, then Emperor, by staging a war he controlled from both sides."],
+["yoda","Yoda","Grand Master","Jedi Order","Fallen",G,["Force mastery","Ataru combat","Wisdom"],"Trained Jedi for 800 years. After the purge he hid on Dagobah, where he trained Luke Skywalker."],
+["mace","Mace Windu","Master of the Order","Jedi Council","Fallen",P,["Vaapad style","Shatterpoint sense","Command"],"The Council's sternest voice. He confronted Palpatine and nearly ended the Sith before the Republic fell."],
+["maul","Maul","Darth Maul","Sith / Crimson Dawn","Fallen",R,["Double-bladed saber","Acrobatics","Criminal empire"],"Sidious's first apprentice, cut in half on Naboo. He survived on hate and built a criminal empire in the shadows."],
+["dooku","Count Dooku","Darth Tyranus","Separatists","Fallen",R,["Makashi duelling","Force lightning","Politics"],"A Jedi Master who left the Order, became a Sith and led the Separatists through the Clone Wars."],
+["grievous","General Grievous","Supreme Commander","Separatist droid army","Fallen",S,["Four-arm saber combat","Cyborg body","Tactics"],"A cyborg general who collected the lightsabers of the Jedi he killed."],
+["jango","Jango Fett","Bounty hunter","Independent","Fallen",S,["Marksmanship","Jetpack","Tracking"],"The template for the clone army. He asked for one unaltered clone to raise as his son, Boba."],
+["bobafett","Boba Fett","Daimyo of Tatooine","Bounty hunters","Alive",G,["Tracking","Armour and jetpack","Tusken fighting"],"Jango's clone son became the galaxy's most feared bounty hunter, survived the Sarlacc and claimed Tatooine."],
+["ahsoka","Ahsoka Tano","Snips · Fulcrum","Former Jedi","Alive",W,["Dual lightsabers","Agility","Force sense"],"Anakin's Padawan, who left the Order before its fall. She guided the rebellion and kept hunting the galaxy's threats."],
+["rex","Captain Rex","CT-7567","501st Legion","Alive",B,["Dual blasters","Tactics","Loyalty"],"A clone captain who fought beside Anakin and Ahsoka and later helped the rebellion."],
+["ventress","Asajj Ventress","Dooku's assassin","Nightsisters","Unknown",R,["Twin curved sabers","Nightsister magic","Stealth"],"A Nightsister trained by Dooku and thrown away by him. She became a bounty hunter who walked her own path."],
+["cadbane","Cad Bane","Bounty hunter","Independent","Fallen",Y,["Quick draw","Rocket boots","Ruthlessness"],"The most dangerous hunter of the Clone Wars era. He met his end facing Boba Fett on Tatooine."],
+["barriss","Barriss Offee","Former Padawan","Former Jedi","Alive",G,["Healing","Lightsaber combat","Force sense"],"A Padawan who turned on the Jedi during the war, then spent years finding a quieter way to help others."],
+["bokatan","Bo-Katan Kryze","Lady of Mandalore","Mandalorians","Alive",B,["Mandalorian combat","Leadership","Darksaber"],"A Mandalorian warrior fighting through every era to bring her people home."],
+["hunter","Hunter","Clone Force 99","The Bad Batch","Alive",S,["Enhanced senses","Tracking","Knife work"],"Leader of the defective clone squad who chose family over orders."],
+["omega","Omega","Clone girl","The Bad Batch","Alive",Y,["Archery","Quick thinking","Courage"],"A young clone who joined the Bad Batch and grew up on the run from the Empire."],
+["han","Han Solo","Captain of the Falcon","Rebel Alliance","Fallen",S,["Piloting","Blaster","Luck"],"A smuggler who shot first, joined the rebellion by accident and became a general. Leia's husband and Ben's father."],
+["chewie","Chewbacca","Chewie","Rebel Alliance","Alive",O,["Strength","Bowcaster","Mechanics"],"A Wookiee warrior and Han's co-pilot and best friend for decades."],
+["lando","Lando Calrissian","Baron Administrator","Rebel Alliance","Alive",B,["Charm","Piloting","Gambling"],"A gambler and Cloud City's administrator who became a rebel general and flew the Falcon at Endor."],
+["leia","Leia Organa","Princess · General","Rebellion / Resistance","Fallen",S,["Leadership","Marksmanship","The Force"],"A princess of Alderaan and a rebel leader who later founded the Resistance. Luke's twin sister."],
+["luke","Luke Skywalker","Jedi Master","Jedi Order","Fallen",G,["The Force","Piloting","Lightsaber combat"],"A farm boy who destroyed the Death Star, redeemed his father and tried to rebuild the Jedi Order."],
+["r2","R2-D2","Artoo","Droids","Alive",B,["Hacking","Repairs","Stubborn bravery"],"An astromech droid present at nearly every turning point of the saga."],
+["c3po","C-3PO","Threepio","Droids","Alive",Y,["Six million languages","Etiquette","Worrying"],"A protocol droid built by young Anakin and always swept into adventures he would rather avoid."],
+["monmothma","Mon Mothma","Senator · Chancellor","Rebel Alliance","Alive",W,["Politics","Strategy","Speechmaking"],"A senator who secretly funded the rebellion, then led the Alliance in the open."],
+["luthen","Luthen Rael","Axis","Rebel network","Fallen",S,["Spycraft","Piloting","Sacrifice"],"An antiques dealer who ran a hidden network of rebel cells and gave everything to the cause."],
+["cassian","Cassian Andor","Rebel captain","Rebel Alliance","Fallen",S,["Espionage","Marksmanship","Survival"],"A thief from Kenari who became one of the rebellion's best agents and helped steal the Death Star plans."],
+["k2so","K-2SO","Kay","Rebel Alliance","Fallen",S,["Imperial access","Strength","Brutal honesty"],"A reprogrammed Imperial droid and Cassian's partner, known for saying exactly what he thinks."],
+["jyn","Jyn Erso","Rebel","Rogue One","Fallen",B,["Combat","Forgery","Resolve"],"The daughter of the Death Star's designer, who led the mission to steal its plans."],
+["kanan","Kanan Jarrus","Caleb Dume","Ghost crew","Fallen",B,["Lightsaber combat","Force sight","Teaching"],"A Padawan who survived Order 66 and became a Jedi again by training Ezra."],
+["hera","Hera Syndulla","Captain of the Ghost","Rebel Alliance / New Republic","Alive",G,["Ace piloting","Leadership","Strategy"],"A Twi'lek pilot who held the Ghost crew together and became a New Republic general."],
+["ezra","Ezra Bridger","Spectre 6","Ghost crew","Alive",B,["Connection to creatures","Lightsaber combat","Slicing"],"A street kid from Lothal who became a Jedi and sacrificed himself to stop Thrawn."],
+["sabine","Sabine Wren","Spectre 5","Ghost crew","Alive",B,["Explosives","Art","Mandalorian armour"],"A Mandalorian artist, weapons expert and Ahsoka's student."],
+["thrawn","Grand Admiral Thrawn","Mitth'raw'nuruodo","Empire","Alive",B,["Strategic genius","Art study","Patience"],"A Chiss tactician who studies his enemies' art to predict their moves."],
+["morgan","Morgan Elsbeth","Nightsister","Empire","Fallen",G,["Nightsister magic","Industry","Ruthlessness"],"A Nightsister survivor who served the Empire and worked to bring Thrawn back."],
+["din","Din Djarin","The Mandalorian","Mandalorians","Alive",S,["Beskar armour","Tracking","Weapons"],"A foundling raised by Mandalorians who gave up bounty hunting to protect Grogu."],
+["grogu","Grogu","Din Grogu","Mandalorians","Alive",G,["Force push","Healing","Snacking"],"A Jedi foundling rescued from the purge who became Din Djarin's adopted son."],
+["wim","Wim","At Attin kid","Skeleton Crew","Alive",B,["Imagination","Curiosity","Courage"],"A kid who dreams of Jedi adventures and finds a much bigger galaxy than he expected."],
+["jod","Jod Na Nawood","Captain Silvo","Pirates","Alive",S,["Force sense","Deception","Survival"],"A charming rogue with a mysterious past who leads the kids across the stars."],
+["kaz","Kazuda Xiono","Kaz","Resistance","Alive",O,["Piloting","Spying","Enthusiasm"],"A young pilot recruited by Poe to spy on the First Order."],
+["poe","Poe Dameron","Black Leader","Resistance","Alive",O,["Ace piloting","Leadership","Bravado"],"The Resistance's best pilot, who became one of its generals."],
+["rey","Rey","Rey Skywalker","Resistance","Alive",Y,["The Force","Staff combat","Mechanics"],"A scavenger from Jakku who became the last Jedi of her era."],
+["finn","Finn","FN-2187","Resistance","Alive",B,["Combat","Force sense","Courage"],"A stormtrooper who refused to fire and joined the Resistance."],
+["kylo","Kylo Ren","Ben Solo","First Order","Fallen",R,["Raw Force power","Crossguard saber","Force bond"],"Han and Leia's son, who fell to the dark side before finding his way back."],
+["osha","Osha Aniseya","Former Padawan","Former Jedi","Alive",S,["Mechanics","Force sense","Resolve"],"A former Padawan pulled back into the Jedi world by a series of murders."],
+["mae","Mae Aniseya","The assassin","Independent","Alive",R,["Assassination","Agility","Determination"],"Osha's twin sister, carrying out a vendetta against the Jedi."],
+["sol","Master Sol","Jedi Master","Jedi Order","Fallen",B,["Lightsaber combat","Teaching","Duty"],"Osha's former teacher, haunted by what happened on Brendok."],
+["qimir","Qimir","The Stranger","Independent","Alive",R,["Cortosis helmet","Combat","Manipulation"],"A mysterious figure with a hidden mastery of the dark side."]
+].map(a=>({id:a[0],name:a[1],alias:a[2],team:a[3],st:a[4],c:a[5],pw:a[6],bio:a[7]}));
+
+const COMP=[
+["Star Wars: The High Republic",2021,"Series","Jedi at the height of their power face the Nihil raiders, centuries before the Skywalkers.","acolyte"],
+["Darth Maul",2017,"Series","Maul's hunt for a Jedi before The Phantom Menace, and his hunger to finally fight one.","tpm"],
+["Age of Republic",2019,"Event","Single-issue spotlights on heroes and villains of the prequel era.","cw"],
+["Darth Vader: Dark Lord of the Sith",2017,"Series","Vader builds his red lightsaber and hunts surviving Jedi right after Order 66.","rots"],
+["Kanan: The Last Padawan",2015,"Series","How young Caleb Dume survived Order 66 and became Kanan Jarrus.","rebels"],
+["Darth Vader",2015,"Series","After the Death Star, Vader schemes to win back the Emperor's favour and find Luke.","anh"],
+["War of the Bounty Hunters",2021,"Event","Everyone in the underworld fights over Han Solo frozen in carbonite.","esb"]
+];
+const PATHS=[
+["Skywalker Saga essentials","The original heroes between the films.",[["Star Wars",2015,"Series","Luke, Leia and Han's missions between A New Hope and Empire."],["Princess Leia",2015,"Series","Leia gathers the survivors of Alderaan."],["Darth Vader",2020,"Series","Vader reels from the truth about Luke after Cloud City."],["Shattered Empire",2015,"Series","The days right after the Battle of Endor."],["Star Wars",2020,"Series","The rebels regroup after The Empire Strikes Back."]]],
+["Fall of the Jedi","Masters, Padawans and the road to Order 66.",[["Obi-Wan & Anakin",2016,"Series","Master and apprentice stranded on a war-torn world."],["Jedi of the Republic: Mace Windu",2017,"Series","Mace leads a mission early in the Clone Wars."],["Star Wars: Yoda",2022,"Series","Stories across Yoda's long life."],["Obi-Wan",2022,"Series","Old Ben looks back on his life from Tatooine."]]],
+["Scoundrels & hunters","Smugglers, archaeologists and people with prices on their heads.",[["Han Solo",2016,"Series","Han enters a deadly race to help the rebellion."],["Lando",2015,"Series","Lando plans the heist of a lifetime."],["Doctor Aphra",2016,"Series","A rogue archaeologist with killer droids and terrible luck."],["Bounty Hunters",2020,"Series","Beilert Valance and the galaxy's hunters after Empire."]]],
+["Rebellion stories","The war against the Empire from many sides.",[["Rogue One Adaptation",2017,"Series","The film, with extra scenes."],["Age of Rebellion",2019,"Event","Spotlights on original-trilogy heroes and villains."],["Thrawn",2018,"Series","The Grand Admiral's rise through the Imperial ranks."]]],
+["Sequel era","The First Order, the Resistance and Ben Solo.",[["Poe Dameron",2016,"Series","Poe's squadron hunts for Lor San Tekka."],["Captain Phasma",2017,"Series","Phasma's mission after the fall of Starkiller Base."],["The Rise of Kylo Ren",2019,"Series","How Ben Solo became Kylo Ren."],["Age of Resistance",2019,"Event","Spotlights on sequel heroes and villains."]]],
+["The Mandalorian","Din and Grogu's adventures on the page.",[["The Mandalorian",2022,"Series","Season 1 adapted as a comic."],["The Mandalorian Season 2",2023,"Series","Season 2 adapted as a comic."]]]
+];
+
+const CM={};C.forEach(c=>CM[c.id]=c);
+const TM={};T.forEach(t=>TM[t.id]=t);
+const N=T.length,pad=n=>String(n).padStart(2,"0"),$=s=>document.querySelector(s);
+const ini=n=>n.replace(/[^A-Za-z0-9 \-]/g,"").split(/[ \-]/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const lt=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>170};
+const cv=c=>`--c:${c.c};--t:${lt(c.c)?"#1a1a1a":"#fff"}`;
+/* Photos: put files in public/starwars/images/posters/<title id>.jpg and public/starwars/images/characters/<character id>.jpg. Missing files fall back to the tiles. */
+const IMG_EXT=".jpg";
+const IMG_BASE="/starwars/images/";
+const im=(d,id)=>`<img class="ph" src="${IMG_BASE}${d}/${id}${IMG_EXT}" alt="" loading="lazy" onerror="this.remove()">`;
+const face=id=>{const c=CM[id];return c?`<a class="face" href="#c-${c.id}" style="${cv(c)}" title="${c.name}">${ini(c.name)}${im("characters",c.id)}</a>`:""};
+const dplus=t=>"https://www.disneyplus.com/search?q="+encodeURIComponent(t.title);
+const pTxt=t=>t.ep?"EP "+t.ep:t.ty==="Film"?"FILM":t.ty==="Anthology"?"TALES":"SERIES";
+const ev=t=>{const e=ERA[t.era];return `--ec:${e[1]};--et:${e[2]};--ec2:${e[3]}`};
+const KEY="swt-watched";let WS=new Set();
+try{WS=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...WS]))}catch(e){}};
+document.querySelectorAll(".nT").forEach(e=>e.textContent=N);
+const tk=`STAR WARS TIMELINE · ${N} TITLES · TICK WHAT YOU'VE WATCHED /// ${C.length} CHARACTERS · STORIES & POWERS /// COMICS READING PATHS /// MADE FOR FANS /// `;
+$("#ticker").textContent=tk.repeat(6);
+if(SUPPORT_URL)document.querySelectorAll(".sup").forEach(a=>{a.href=SUPPORT_URL;a.hidden=false});
+
+/* timeline */
+let last="",h="";
+T.forEach(t=>{const e=ERA[t.era];
+ if(t.era!==last){const k=T.filter(x=>x.era===t.era).length;h+=`<div class="era" style="${ev(t)}"><i></i><h2>${e[0]}</h2><span>${k} title${k>1?"s":""}</span></div>`;last=t.era}
+ const x=t.ch.length-6;
+ h+=`<div class="item" id="t-${pad(t.n)}" data-n="${t.n}" style="${ev(t)}"><button class="cb" data-id="${t.id}" aria-pressed="false" aria-label="Mark ${t.title} as watched">✓</button>
+ <article class="card"><div class="poster">${im("posters",t.id)}<span class="no">${pad(t.n)}</span><b>${pTxt(t)}</b><small>${t.rel}</small></div>
+ <div class="body"><div class="tags"><span class="tg et">${e[0]}</span><span class="tg">${t.ty}</span><span class="tg">${t.yr}</span><span class="pos">${t.n}/${N}</span></div>
+ <h2>${t.title}</h2><p>${t.log}</p>
+ <div class="meta"><span>${t.run}</span><span class="rt">★ ${t.r.toFixed(1)}</span><span class="sg">${t.saga}</span></div>
+ <div class="faces">${t.ch.slice(0,6).map(face).join("")}${x>0?`<span class="more">+${x}</span>`:""}</div>
+ <a class="btn lime" href="${dplus(t)}" target="_blank" rel="noopener">Watch · Disney+ ↗</a></div></article></div>`});
+h+=`<div class="end bx"><h2>End of the known saga</h2><p>Ahsoka season 2 and Star Wars: Starfighter are due in 2027.</p><a class="btn lime" href="#characters">Meet the characters →</a></div>`;
+$("#list").innerHTML=h;
+const cnt=k=>T.filter(t=>t.ty===k).length;
+function refresh(){const w=T.filter(t=>WS.has(t.id)).length;
+ document.querySelectorAll(".cb").forEach(b=>{const on=WS.has(b.dataset.id);b.setAttribute("aria-pressed",on);b.parentElement.classList.toggle("done",on)});
+ $("#hudW").textContent=`✓ ${w}/${N}`;
+ $("#stats").innerHTML=[[cnt("Film"),"Films"],[cnt("Series"),"Series"],[cnt("Anthology"),"Anthologies"],[w,"Watched"]].map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join("");
+ const nx=T.find(t=>!WS.has(t.id));$("#start").textContent=w===0?"Start watching →":nx?"Continue watching →":"All watched ✓"}
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".cb");if(!b)return;const id=b.dataset.id;WS.has(id)?WS.delete(id):WS.add(id);save();refresh()});
+$("#start").addEventListener("click",e=>{e.preventDefault();const nx=T.find(t=>!WS.has(t.id))||T[0];document.getElementById("t-"+pad(nx.n)).scrollIntoView({behavior:"smooth"})});
+let armed=false;$("#reset").addEventListener("click",()=>{const r=$("#reset");if(!armed){armed=true;r.textContent="Tap again";setTimeout(()=>{armed=false;r.textContent="Reset"},3000);return}WS.clear();save();refresh();armed=false;r.textContent="Reset"});
+
+/* side rail + hud follow the card in view */
+let cur=0;
+function setCur(n){if(n===cur)return;cur=n;const t=T[n-1];$("#hudPos").textContent=`${pad(n)} / ${N}`;
+ $("#rail").innerHTML=t.ch.slice(0,12).map(id=>{const c=CM[id];return `<a href="#c-${id}"><span>${c.name}</span><b class="face" style="${cv(c)}">${ini(c.name)}${im("characters",id)}</b></a>`}).join("")}
+const items=[...document.querySelectorAll(".item")];
+function onScroll(){const se=document.documentElement,p=se.scrollTop/(se.scrollHeight-se.clientHeight||1);$("#hudLn").style.width=Math.min(100,p*100)+"%";
+ if($("#view-timeline").hidden)return;let n=1;for(const it of items){if(it.getBoundingClientRect().top<innerHeight*.45)n=+it.dataset.n;else break}setCur(n)}
+addEventListener("scroll",onScroll,{passive:true});
+
+/* characters */
+let sel="anakin";
+function feat(){const c=CM[sel],apps=T.filter(t=>t.ch.includes(c.id));
+ $("#feat").innerHTML=`<div class="portrait" style="${cv(c)}">${ini(c.name)}${im("characters",c.id)}<span class="s ${c.st}">${c.st==="Fallen"?"DECEASED":c.st.toUpperCase()}</span></div>
+ <div class="info"><div class="lbl">Selected character</div><h2>${c.name}</h2><div class="al">${c.alias}</div>
+ <span class="tg" style="background:var(--blue);color:#fff;box-shadow:2px 2px 0 var(--ink)">${c.team}</span> <span class="tg" style="box-shadow:2px 2px 0 var(--ink)">${apps.length} title${apps.length>1?"s":""}</span>
+ <hr><div class="lbl">Powers & skills</div><div class="chips">${c.pw.map(p=>`<span class="chip">${p}</span>`).join("")}</div>
+ <hr><div class="lbl">Background story</div><p>${c.bio}</p></div>`;
+ $("#apps").innerHTML=apps.map(t=>`<div class="ap" style="${ev(t)}"><a class="pp" href="#t-${pad(t.n)}"><span class="tg">${t.ty}</span>${pTxt(t)}${im("posters",t.id)}</a><div><b>${t.title}</b><small>${ERA[t.era][0]} · ${t.rel}</small><a class="btn lime" href="${dplus(t)}" target="_blank" rel="noopener">Watch ↗</a></div></div>`).join("");
+ document.querySelectorAll(".rc").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===sel));
+ $("#cstats").innerHTML=[[C.length,"Roster"],[C.filter(x=>x.st==="Alive").length,"Alive"],[C.filter(x=>x.st==="Fallen").length,"Fallen"],[apps.length,"Selected titles"]].map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join("")}
+function roster(){const q=$("#cq").value.trim().toLowerCase();const L=C.filter(c=>!q||(c.name+" "+c.alias+" "+c.team).toLowerCase().includes(q));
+ $("#roster").innerHTML=L.length?L.map(c=>`<button class="rc ${c.st}" data-id="${c.id}" aria-pressed="${c.id===sel}"><span class="pt" style="${cv(c)}">${ini(c.name)}${im("characters",c.id)}</span><b>${c.name}</b></button>`).join(""):`<div class="empty">No characters match.</div>`;
+ $("#shown").textContent=L.length+" shown"}
+$("#cN").textContent=C.length;
+$("#cq").addEventListener("input",roster);
+$("#roster").addEventListener("click",e=>{const b=e.target.closest(".rc");if(!b)return;sel=b.dataset.id;feat();$("#feat").scrollIntoView({behavior:"smooth"})});
+roster();feat();
+
+/* comics */
+const rd=q=>"https://www.marvel.com/search?query="+encodeURIComponent(q);
+const az=q=>"https://www.amazon.com/s?k="+encodeURIComponent(q+" Marvel Star Wars comic");
+const PN=[["Timeline companions","Comics that echo or deepen the screen stories — read alongside or after the matching title on our timeline.",COMP],...PATHS.map(p=>[p[0],p[1],p[2]])];
+const cm=c=>`<div class="cm"><span class="tg">${c[1]}</span> <span class="tg">${c[2]}</span><h3>${c[0]}</h3><p>${c[3]}</p>${c[4]?`<a class="rel" href="#t-${pad(TM[c[4]].n)}">Related title: ${TM[c[4]].title} →</a>`:""}<div class="row"><a class="btn lime" href="${rd(c[0])}" target="_blank" rel="noopener">Marvel.com ↗</a><a class="btn" href="https://www.marvel.com/unlimited" target="_blank" rel="noopener">Marvel Unlimited</a><a class="btn" href="${az(c[0])}" target="_blank" rel="noopener">Amazon</a></div></div>`;
+function panels(){const q=$("#mq").value.trim().toLowerCase();
+ $("#panels").innerHTML=PN.map((p,i)=>{const L=p[2].filter(c=>!q||(p[0]+" "+c[0]+" "+c[3]).toLowerCase().includes(q));if(!L.length)return"";const open=q||i===0;
+ return `<div class="pn" data-open="${!!open}"><button aria-expanded="${!!open}"><i></i><div><h2>${p[0]}</h2><span class="tg">${L.length} picks</span><p>${p[1]}</p></div><span class="tog">${open?"↑":"↓"}</span></button><div class="ins">${L.map(cm).join("")}</div></div>`}).join("")||`<p class="empty">No comics match.</p>`}
+$("#mq").addEventListener("input",panels);
+$("#panels").addEventListener("click",e=>{const b=e.target.closest(".pn>button");if(!b)return;const p=b.parentElement,o=p.dataset.open!=="true";p.dataset.open=o;b.setAttribute("aria-expanded",o);b.querySelector(".tog").textContent=o?"↑":"↓"});
+panels();
+const picks=PN.reduce((s,p)=>s+p[2].length,0);
+$("#mstats").innerHTML=[[PN.length,"Reading orders"],[picks,"Curated picks"],[Object.keys(ERA).length,"Eras covered"],[1,"Platform"]].map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join("");
+
+/* routing */
+function route(){const hs=location.hash.slice(1)||"timeline";let v="timeline",tg=null;
+ if(hs==="characters"||hs.startsWith("c-")){v="characters";if(CM[hs.slice(2)]){sel=hs.slice(2);roster();feat();tg=$("#feat")}}
+ else if(hs==="comics")v="comics";else if(hs.startsWith("t-"))tg=document.getElementById(hs);
+ document.querySelectorAll(".view").forEach(m=>m.hidden=m.id!=="view-"+v);
+ document.querySelectorAll(".nav a[data-v]").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ if(tg)requestAnimationFrame(()=>tg.scrollIntoView({block:"start"}));else scrollTo(0,0);onScroll()}
+addEventListener("hashchange",route);
+
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2200)};
+$("#share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href.split("#")[0]);toast("Link copied")}catch(e){toast("Copy the link from the address bar")}});
+refresh();setCur(1);route();
+}
+</script>
+</body>
+</html>
